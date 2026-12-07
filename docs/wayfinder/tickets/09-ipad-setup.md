@@ -15,3 +15,8 @@ Get the dashboard running on the real iPad (HITL, needs the user's GitHub accoun
 6. Run the idle check: pause 11+ minutes on the WiiM, confirm the dashboard recovers when playback resumes (`scratch/wiim_check.py --recheck` can help diagnose).
 
 Record what worked, the final URL, and any problems as the answer.
+
+## Progress (2026-12-07)
+
+Done: repo pushed (https://github.com/aynroot/now-playing), Pages live at https://aynroot.github.io/now-playing/, redirect URI registered, login works and the page shows on the iPad in Safari.
+Still open: playback/controls check on the iPad, home-screen mode test, 11+ minute idle check.
