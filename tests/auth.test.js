@@ -75,3 +75,17 @@ test("force refresh ignores expiry", async () => {
   storage.setItem("access_token", "A1"); storage.setItem("refresh_token", "R1"); storage.setItem("expires_at", String(t + 600000));
   eq(await auth.getAccessToken({ force: true }), "A3");
 });
+
+test("transient refresh failure (500, offline) keeps the saved login", async () => {
+  for (const f of [async () => resp(500, {}), async () => { throw new Error("offline"); }]) {
+    const { auth, storage } = make(f);
+    storage.setItem("access_token", "A1"); storage.setItem("refresh_token", "R1"); storage.setItem("expires_at", "0");
+    eq(await auth.getAccessToken(), null);
+    eq(storage.getItem("refresh_token"), "R1");
+  }
+});
+test("lastFailure reports the status", async () => {
+  const { auth, storage } = make(async () => resp(400, {}));
+  storage.setItem("refresh_token", "R1");
+  await auth.getAccessToken(); eq(auth.lastFailure(), 400);
+});

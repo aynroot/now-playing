@@ -6,16 +6,20 @@ const TOKEN = "https://accounts.spotify.com/api/token";
 const SKEW_MS = 60000; // refresh a minute early
 
 export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bind(globalThis), now = Date.now }) {
+  let failure = null; // status of the last failed token request, for diagnostics
   const clear = () => ["access_token", "refresh_token", "expires_at"].forEach(k => storage.removeItem(k));
 
   async function postToken(params) {
-    const res = await fetchFn(TOKEN, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: clientId, ...params }),
-    });
-    if (!res.ok) return null;
-    return res.json();
+    let res;
+    try {
+      res = await fetchFn(TOKEN, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ client_id: clientId, ...params }),
+      });
+    } catch (e) { return { status: 0 }; } // offline etc.
+    if (!res.ok) return { status: res.status };
+    return { status: res.status, data: await res.json() };
   }
 
   function save(t) {
@@ -45,8 +49,8 @@ export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bin
       storage.removeItem("auth_state"); storage.removeItem("auth_verifier");
       if (!ok || !verifier) return false;
       const t = await postToken({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: verifier });
-      if (!t) return false;
-      save(t);
+      if (!t.data) { failure = t.status; return false; }
+      save(t.data);
       return true;
     },
 
@@ -59,11 +63,18 @@ export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bin
       if (access && !force && expiresAt - now() > SKEW_MS) return access;
       if (!refresh) { clear(); return null; }
       const t = await postToken({ grant_type: "refresh_token", refresh_token: refresh });
-      if (!t) { clear(); return null; }
-      save(t);
-      return t.access_token;
+      if (!t.data) {
+        failure = t.status;
+        // Only a definite rejection means the login is dead; offline/5xx/429 must not wipe it.
+        if (t.status === 400 || t.status === 401) clear();
+        return null;
+      }
+      failure = null;
+      save(t.data);
+      return t.data.access_token;
     },
 
+    lastFailure: () => failure,
     logout: clear,
   };
 }

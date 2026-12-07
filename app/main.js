@@ -169,9 +169,14 @@ async function boot() {
     history.replaceState({}, "", location.pathname);
     if (!ok) return showLogin("Login failed, try again.");
   }
-  if (!(await auth.getAccessToken())) return showLogin("", localStorage.getItem("refresh_token") === null && localStorage.getItem("had_login") ? "Log in again" : "Log in with Spotify");
+  if (!(await auth.getAccessToken())) {
+    const f = auth.lastFailure();
+    const why = f === null ? "" : f === 0 ? "Could not reach Spotify. Reload to retry." : "Saved login was rejected (" + f + ").";
+    return showLogin(why, localStorage.getItem("had_login") ? "Log in again" : "Log in with Spotify");
+  }
   localStorage.setItem("had_login", "1");
   state.loggedIn = true; showDash(); wakeLock();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the browser not to evict our token
   poller.start();
 }
 boot();
