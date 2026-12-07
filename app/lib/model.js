@@ -55,3 +55,20 @@ export function formatTime(ms) {
 export function forDevice(pb, deviceName) {
   return pb && pb.device && pb.device.name === deviceName ? pb : null;
 }
+
+// Average colour of RGBA pixel data -> a readable accent (keeps the hue, fixes saturation/lightness).
+export function accentFromPixels(data) {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < data.length; i += 4) { if (data[i + 3] < 128) continue; r += data[i]; g += data[i + 1]; b += data[i + 2]; n++; }
+  if (!n) return null;
+  r /= n * 255; g /= n * 255; b /= n * 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h = Math.round(((h * 60) + 360) % 360);
+  }
+  const l = (max + min) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  const sat = Math.round(Math.min(0.8, Math.max(0.35, s)) * 100);
+  return `hsl(${h} ${sat}% 62%)`;
+}

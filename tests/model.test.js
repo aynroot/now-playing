@@ -1,5 +1,5 @@
 import { test, eq } from "./runner.js";
-import { forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "/lib/model.js";
+import { accentFromPixels, forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "/lib/model.js";
 
 const track = { name: "Suzuki", duration_ms: 200000, artists: [{ name: "Tosca" }], album: { name: "Suzuki Album", images: [{ url: "big", width: 640 }, { url: "small", width: 64 }] } };
 
@@ -39,3 +39,8 @@ test("formatTime", () => { eq(formatTime(0), "0:00"); eq(formatTime(126566), "2:
 
 test("forDevice keeps playback on the chosen device", () => { const pb = { device: { name: "Living Room" } }; eq(forDevice(pb, "Living Room"), pb); });
 test("forDevice drops playback on other devices or none", () => { eq(forDevice({ device: { name: "iPhone" } }, "Living Room"), null); eq(forDevice(null, "Living Room"), null); eq(forDevice({}, "Living Room"), null); });
+
+test("accentFromPixels keeps hue of a red image", () => eq(accentFromPixels(new Uint8ClampedArray([200, 20, 20, 255, 200, 20, 20, 255])).startsWith("hsl(0 "), true));
+test("accentFromPixels keeps hue of a blue image", () => eq(accentFromPixels(new Uint8ClampedArray([20, 20, 200, 255])).startsWith("hsl(240 "), true));
+test("accentFromPixels: grey gets a floor on saturation", () => eq(accentFromPixels(new Uint8ClampedArray([100, 100, 100, 255])), "hsl(0 35% 62%)"));
+test("accentFromPixels: all transparent gives null", () => eq(accentFromPixels(new Uint8ClampedArray([0, 0, 0, 0])), null));

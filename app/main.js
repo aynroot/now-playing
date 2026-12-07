@@ -2,7 +2,7 @@ import { CLIENT_ID, DEVICE_NAME } from "./config.js";
 import { createAuth } from "./lib/auth.js";
 import { createSpotify } from "./lib/spotify.js";
 import { createPoller } from "./lib/poller.js";
-import { forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
+import { accentFromPixels, forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
 
 const $ = id => document.getElementById(id);
 const redirectUri = location.origin + location.pathname; // register exactly this in the Spotify dashboard
@@ -172,3 +172,27 @@ async function boot() {
   poller.start();
 }
 boot();
+
+// ---------- look & feel ----------
+// Accent colour follows the cover art (if the image host allows pixel access; otherwise the default stays).
+$("art").addEventListener("load", () => {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const ctx = c.getContext("2d"); ctx.drawImage($("art"), 0, 0, 16, 16);
+    const accent = accentFromPixels(ctx.getImageData(0, 0, 16, 16).data);
+    if (accent) document.documentElement.style.setProperty("--accent", accent);
+  } catch (e) { /* tainted canvas: keep default accent */ }
+});
+
+// Idle clock
+const tickClock = () => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+tickClock(); setInterval(tickClock, 1000);
+
+// Nudge the layout a few pixels now and then (burn-in guard)
+setInterval(() => {
+  const r = () => Math.round((Math.random() * 2 - 1) * 6);
+  $("dash").style.transform = `translate(${r()}px, ${r()}px)`;
+}, 3 * 60 * 1000);
+
+// Screen wake lock is best effort and may need a tap on iOS; the iPad's Auto-Lock setting is the reliable fix.
+document.addEventListener("pointerdown", () => wakeLock(), { once: true });
