@@ -2,6 +2,7 @@ import { CLIENT_ID, DEVICE_NAME } from "./config.js";
 import { createAuth } from "./lib/auth.js";
 import { createSpotify } from "./lib/spotify.js";
 import { createPoller } from "./lib/poller.js";
+import { ICON } from "./lib/icons.js";
 import { accentFromPixels, forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
 
 const $ = id => document.getElementById(id);
@@ -43,7 +44,7 @@ function render() {
   }
   const ctx = vm ? contextInfo(state.pb, state.playlistNames.get(state.pb.context && state.pb.context.uri)) : { label: null };
   $("context").textContent = ctx.label || "";
-  $("toggle").innerHTML = vm && vm.isPlaying ? "&#9208;" : "&#9654;";
+  $("toggle").innerHTML = vm && vm.isPlaying ? ICON.pause : ICON.play;
   for (const id of ["prev", "toggle", "next"]) $(id).disabled = !vm;
   renderProgress();
   const ql = $("queue"); ql.textContent = "";
@@ -147,6 +148,8 @@ $("prev").onclick = () => control(spotify.previous, () => {
   if (!state.vm) return;
   state.vm = { ...state.vm, progressMs: 0 }; state.fetchedAt = Date.now(); // previous restarts or goes back; progress resets either way
 });
+
+$("prev").innerHTML = ICON.prev; $("next").innerHTML = ICON.next; $("toggle").innerHTML = ICON.play;
 
 // ---------- boot ----------
 $("login-btn").onclick = async () => { location.href = await auth.startLogin(); };

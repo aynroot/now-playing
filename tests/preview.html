@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/style.css"></head><body><main id="dash">
+    <section id="now">
+      <img id="art" alt="" crossorigin="anonymous">
+      <div id="info">
+        <p id="context"></p>
+        <h1 id="title"></h1>
+        <p id="artists"></p>
+        <p id="device"></p>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+        <div id="controls">
+          <button id="prev" type="button" aria-label="Previous">&#9198;</button>
+          <button id="toggle" type="button" aria-label="Play or pause">&#9654;</button>
+          <button id="next" type="button" aria-label="Next">&#9197;</button>
+        </div>
+      </div>
+    </section>
+    <aside id="queue-wrap">
+      <h2>Up next</h2>
+      <ol id="queue"></ol>
+    </aside>
+    <div id="clock"></div>
+    <div id="status" role="status"></div>
+  </main>
+  <script>
+document.getElementById("title").textContent="Journey to Arnhemland (Extended Version of the Song)";
+document.getElementById("artists").textContent="Tosca";
+document.getElementById("context").textContent="Chill Lounge";
+document.getElementById("device").textContent="on Living Room";
+document.getElementById("pos").textContent="2:06";document.getElementById("dur").textContent="5:11";
+document.getElementById("fill").style.width="40%";
+document.getElementById("art").removeAttribute("crossorigin");
+document.getElementById("art").src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#3b5"/></svg>');
+const q=document.getElementById("queue");
+for(let i=0;i<10;i++){q.insertAdjacentHTML("beforeend",`<li><div class="t">Queue track number ${i+1}</div><div class="a">Some Artist</div></li>`)}
+</script>
+<script type="module">
+import { ICON } from "/lib/icons.js";
+document.getElementById("prev").innerHTML = ICON.prev; document.getElementById("next").innerHTML = ICON.next; document.getElementById("toggle").innerHTML = ICON.pause;
+</script></body></html>
