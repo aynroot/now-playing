@@ -1,0 +1,174 @@
+import { CLIENT_ID, DEVICE_NAME } from "./config.js";
+import { createAuth } from "./lib/auth.js";
+import { createSpotify } from "./lib/spotify.js";
+import { createPoller } from "./lib/poller.js";
+import { forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
+
+const $ = id => document.getElementById(id);
+const redirectUri = location.origin + location.pathname; // register exactly this in the Spotify dashboard
+
+const auth = createAuth({ clientId: CLIENT_ID, redirectUri, storage: localStorage });
+const spotify = createSpotify({ getToken: () => auth.getAccessToken() });
+
+const state = {
+  vm: null, pb: null, fetchedAt: 0, lastVm: null, trackId: null,
+  queue: [], rawQueue: [], controlSeq: 0, playlistNames: new Map(), loggedIn: false,
+};
+
+// ---------- screens ----------
+function showLogin(msg, label = "Log in with Spotify") {
+  state.loggedIn = false; poller.stop();
+  $("dash").hidden = true; $("login").hidden = false;
+  $("login-btn").textContent = label; $("login-msg").textContent = msg || "";
+}
+function showDash() { $("login").hidden = true; $("dash").hidden = false; }
+
+function setStatus(text, isError = false) { $("status").textContent = text; $("status").className = isError ? "error" : ""; }
+
+// ---------- rendering ----------
+function render() {
+  const vm = state.vm && state.vm.state !== "idle" ? state.vm : null;
+  if (vm) state.lastVm = vm;
+  const shown = vm || state.lastVm;
+  $("dash").classList.toggle("idle", !vm);
+  if (shown) {
+    $("title").textContent = vm ? shown.title : "Nothing playing on " + DEVICE_NAME;
+    $("artists").textContent = vm ? shown.artists : shown.title + " · " + shown.artists;
+    $("device").textContent = vm && shown.deviceName ? "on " + shown.deviceName : "";
+    $("art").src = shown.art || "";
+    $("dur").textContent = formatTime(shown.durationMs);
+  } else {
+    $("title").textContent = "Nothing playing on " + DEVICE_NAME; $("artists").textContent = ""; $("device").textContent = "";
+    $("art").removeAttribute("src"); $("dur").textContent = "0:00";
+  }
+  const ctx = vm ? contextInfo(state.pb, state.playlistNames.get(state.pb.context && state.pb.context.uri)) : { label: null };
+  $("context").textContent = ctx.label || "";
+  $("toggle").innerHTML = vm && vm.isPlaying ? "&#9208;" : "&#9654;";
+  for (const id of ["prev", "toggle", "next"]) $(id).disabled = !vm;
+  renderProgress();
+  const ql = $("queue"); ql.textContent = "";
+  $("queue-wrap").hidden = !(vm && state.queue.length);
+  for (const q of state.queue) {
+    const li = document.createElement("li");
+    const t = document.createElement("div"); t.className = "t"; t.textContent = q.title;
+    const a = document.createElement("div"); a.className = "a"; a.textContent = q.artists;
+    li.append(t, a); ql.append(li);
+  }
+}
+
+function renderProgress() {
+  const vm = state.vm;
+  if (!vm || vm.state === "idle") { $("fill").style.width = "0%"; $("pos").textContent = "0:00"; return; }
+  const p = interpolateProgress({ progressMs: vm.progressMs, fetchedAt: state.fetchedAt, now: Date.now(), isPlaying: vm.isPlaying, durationMs: vm.durationMs });
+  $("fill").style.width = (vm.durationMs ? (p / vm.durationMs) * 100 : 0) + "%";
+  $("pos").textContent = formatTime(p);
+}
+setInterval(renderProgress, 250);
+
+// ---------- data ----------
+async function refreshQueue() {
+  const r = await spotify.getQueue();
+  if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data); render(); }
+}
+
+async function ensurePlaylistName(pb) {
+  const uri = pb.context && pb.context.type === "playlist" ? pb.context.uri : null;
+  if (!uri || state.playlistNames.has(uri)) return;
+  state.playlistNames.set(uri, null); // negative-cache so failures are not retried every poll
+  const name = await spotify.getPlaylistName(parsePlaylistId(uri));
+  state.playlistNames.set(uri, name);
+  render();
+}
+
+async function tick() {
+  const seq = state.controlSeq;
+  let r = await spotify.getPlayback();
+  if (r.status === 401) {
+    const t = await auth.getAccessToken({ force: true });
+    if (!t) { showLogin("Session expired.", "Log in again"); return {}; }
+    r = await spotify.getPlayback();
+  }
+  if (r.status === 429) { setStatus("Rate limited, waiting…"); return { retryAfterMs: r.retryAfterMs || 5000 }; }
+  if (r.status === 0 || r.status >= 500 || r.status === 401) { setStatus("Reconnecting…"); return { error: true }; }
+  if (r.status !== 200 && r.status !== 204) { setStatus("Spotify error " + r.status, true); return { error: true }; }
+
+  // A control was pressed while this request was in flight: its answer may be stale. Poll again shortly.
+  if (seq !== state.controlSeq) return { retryAfterMs: 400 };
+
+  setStatus("");
+  const pb = forDevice(r.data, DEVICE_NAME);
+  state.fetchedAt = Date.now();
+  state.pb = pb;
+  state.vm = viewModel(pb);
+  const id = pb && pb.item ? pb.item.id : null;
+  if (id !== state.trackId) {
+    state.trackId = id;
+    if (id) refreshQueue(); else { state.queue = []; state.rawQueue = []; }
+  }
+  if (pb) ensurePlaylistName(pb);
+  render();
+  return {};
+}
+
+const poller = createPoller({ tick, intervalMs: 3000, isVisible: () => !document.hidden });
+
+// ---------- controls ----------
+// Spotify takes a moment to reflect a command, so: update the screen at once, then poll a few times shortly after.
+async function control(fn, optimistic) {
+  state.controlSeq++;
+  if (optimistic) { optimistic(); render(); }
+  const deviceId = state.pb && state.pb.device ? state.pb.device.id : undefined;
+  const r = await fn(deviceId);
+  if (r.status >= 400 || r.status === 0) {
+    setStatus(r.status === 403 ? "Control not allowed on this device" : "Command failed (" + r.status + ")", true);
+    setTimeout(() => setStatus(""), 4000);
+  }
+  state.controlSeq++;
+  for (const ms of [400, 1200, 2500]) setTimeout(() => poller.trigger(), ms);
+}
+$("toggle").onclick = () => {
+  const playing = state.vm && state.vm.isPlaying;
+  control(playing ? spotify.pause : spotify.play, () => {
+    // freeze/unfreeze progress from where it visibly is now
+    const now = interpolateProgress({ progressMs: state.vm.progressMs, fetchedAt: state.fetchedAt, now: Date.now(), isPlaying: state.vm.isPlaying, durationMs: state.vm.durationMs });
+    state.vm = { ...state.vm, isPlaying: !playing, state: playing ? "paused" : "playing", progressMs: now };
+    state.fetchedAt = Date.now();
+  });
+};
+$("next").onclick = () => control(spotify.next, () => {
+  const n = state.rawQueue[0];
+  if (!n || !state.vm) return;
+  // Show the next queued track immediately; the real poll confirms it.
+  state.vm = { ...viewModel({ is_playing: true, progress_ms: 0, item: n, device: state.pb && state.pb.device }) };
+  state.fetchedAt = Date.now();
+  state.rawQueue = state.rawQueue.slice(1); state.queue = queueView({ queue: state.rawQueue });
+});
+$("prev").onclick = () => control(spotify.previous, () => {
+  if (!state.vm) return;
+  state.vm = { ...state.vm, progressMs: 0 }; state.fetchedAt = Date.now(); // previous restarts or goes back; progress resets either way
+});
+
+// ---------- boot ----------
+$("login-btn").onclick = async () => { location.href = await auth.startLogin(); };
+
+document.addEventListener("visibilitychange", () => { if (state.loggedIn) poller.visibilityChanged(); wakeLock(); });
+
+let lock = null;
+async function wakeLock() {
+  try { if ("wakeLock" in navigator && !document.hidden && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch (e) { /* optional */ }
+}
+
+async function boot() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("error")) { history.replaceState({}, "", location.pathname); return showLogin("Login was cancelled."); }
+  if (q.has("code")) {
+    const ok = await auth.handleCallback(location.search);
+    history.replaceState({}, "", location.pathname);
+    if (!ok) return showLogin("Login failed, try again.");
+  }
+  if (!(await auth.getAccessToken())) return showLogin("", localStorage.getItem("refresh_token") === null && localStorage.getItem("had_login") ? "Log in again" : "Log in with Spotify");
+  localStorage.setItem("had_login", "1");
+  state.loggedIn = true; showDash(); wakeLock();
+  poller.start();
+}
+boot();

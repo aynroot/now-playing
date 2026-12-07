@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Now playing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="login" hidden>
+    <button id="login-btn" type="button">Log in with Spotify</button>
+    <p id="login-msg"></p>
+  </main>
+
+  <main id="dash" hidden>
+    <section id="now">
+      <img id="art" alt="">
+      <div id="info">
+        <p id="context"></p>
+        <h1 id="title"></h1>
+        <p id="artists"></p>
+        <p id="device"></p>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+        <div id="controls">
+          <button id="prev" type="button" aria-label="Previous">&#9198;</button>
+          <button id="toggle" type="button" aria-label="Play or pause">&#9654;</button>
+          <button id="next" type="button" aria-label="Next">&#9197;</button>
+        </div>
+      </div>
+    </section>
+    <aside id="queue-wrap">
+      <h2>Up next</h2>
+      <ol id="queue"></ol>
+    </aside>
+    <div id="status" role="status"></div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
