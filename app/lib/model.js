@@ -8,6 +8,8 @@ export function viewModel(pb) {
   return {
     state: pb.is_playing ? "playing" : "paused",
     title: item.name,
+    // only real tracks can be liked (not episodes or local files)
+    likeUri: item.uri && item.uri.startsWith("spotify:track:") ? item.uri : null,
     artists: item.artists ? item.artists.map(a => a.name).join(", ") : (item.show ? item.show.name : ""),
     album: item.album ? item.album.name : null,
     art: biggest ? biggest.url : null,

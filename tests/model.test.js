@@ -50,3 +50,8 @@ test("queueView: picks the smallest image that is at least 64px", () => {
   eq(queueView({ queue: [{ name: "x", artists: [], album: { images: imgs } }] })[0].art, "tiny");
   eq(queueView({ queue: [{ name: "x", artists: [], album: { images: [{ url: "only", width: 32 }] } }] })[0].art, "only");
 });
+
+test("viewModel: only tracks can be liked", () => {
+  const vm = uri => viewModel({ is_playing: true, item: { ...track, uri } }).likeUri;
+  eq(vm("spotify:track:abc"), "spotify:track:abc"); eq(vm("spotify:episode:x"), null); eq(vm("spotify:local:x"), null);
+});

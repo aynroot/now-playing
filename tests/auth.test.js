@@ -89,3 +89,17 @@ test("lastFailure reports the status", async () => {
   storage.setItem("refresh_token", "R1");
   await auth.getAccessToken(); eq(auth.lastFailure(), 400);
 });
+
+test("a login saved before the library permissions existed needs a new login", () => {
+  const { auth, storage } = make(async () => resp(200, {}));
+  eq(auth.hasAllScopes(), false);
+  storage.setItem("scope", "user-read-playback-state user-read-currently-playing user-modify-playback-state");
+  eq(auth.hasAllScopes(), false);
+});
+test("a fresh login has all scopes", async () => {
+  const { auth, storage } = make(async () => resp(200, { access_token: "A", refresh_token: "R", expires_in: 3600 }));
+  const url = new URL(await auth.startLogin());
+  eq(url.searchParams.get("scope").includes("user-library-modify"), true);
+  await auth.handleCallback(`?code=c&state=${storage.m["auth_state"]}`);
+  eq(auth.hasAllScopes(), true);
+});

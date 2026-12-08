@@ -9,4 +9,6 @@ export const ICON = {
   pause: svg('<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>'),
   next: svg(SKIP),
   prev: svg(SKIP, true),
+  add: svg('<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.8v8.4M7.8 12h8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
+  added: svg('<circle cx="12" cy="12" r="10.1"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
 };

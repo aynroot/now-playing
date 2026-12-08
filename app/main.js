@@ -13,7 +13,7 @@ const spotify = createSpotify({ getToken: () => auth.getAccessToken() });
 
 const state = {
   vm: null, pb: null, fetchedAt: 0, lastVm: null, trackId: null,
-  queue: [], rawQueue: [], controlSeq: 0, playlistNames: new Map(), loggedIn: false,
+  queue: [], rawQueue: [], liked: new Map(), likeClicks: 0, controlSeq: 0, playlistNames: new Map(), loggedIn: false,
 };
 
 // ---------- screens ----------
@@ -46,6 +46,7 @@ function render() {
   $("context").textContent = ctx.label || "";
   $("toggle").innerHTML = vm && vm.isPlaying ? ICON.pause : ICON.play;
   for (const id of ["prev", "toggle", "next"]) $(id).disabled = !vm;
+  renderLike(vm);
   renderProgress();
   const ql = $("queue"); ql.textContent = "";
   $("queue-wrap").hidden = !(vm && state.queue.length);
@@ -58,6 +59,17 @@ function render() {
     const a = document.createElement("div"); a.className = "a"; a.textContent = q.artists;
     text.append(t, a); li.append(img, text); ql.append(li);
   }
+}
+
+function renderLike(vm) {
+  const uri = vm && vm.likeUri;
+  const liked = uri ? state.liked.get(uri) : undefined;
+  const b = $("like");
+  b.hidden = !uri;
+  b.disabled = liked === undefined; // not known yet
+  b.classList.toggle("liked", liked === true);
+  b.innerHTML = liked ? ICON.added : ICON.add;
+  b.setAttribute("aria-label", liked ? "Remove from Liked Songs" : "Add to Liked Songs");
 }
 
 function renderProgress() {
@@ -73,6 +85,13 @@ setInterval(renderProgress, 250);
 async function refreshQueue() {
   const r = await spotify.getQueue();
   if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data); render(); }
+}
+
+async function refreshLiked(uri) {
+  const clicks = state.likeClicks;
+  const saved = await spotify.isSaved(uri);
+  // ignore the answer if the button was tapped meanwhile
+  if (saved !== null && clicks === state.likeClicks) { state.liked.set(uri, saved); render(); }
 }
 
 async function ensurePlaylistName(pb) {
@@ -107,6 +126,7 @@ async function tick() {
   const id = pb && pb.item ? pb.item.id : null;
   if (id !== state.trackId) {
     state.trackId = id;
+    if (state.vm.likeUri) refreshLiked(state.vm.likeUri); // re-checked per track: it may change on the phone
     if (id) refreshQueue(); else { state.queue = []; state.rawQueue = []; }
   }
   if (pb) ensurePlaylistName(pb);
@@ -154,6 +174,20 @@ $("prev").onclick = () => control(spotify.previous, () => {
 
 $("prev").innerHTML = ICON.prev; $("next").innerHTML = ICON.next; $("toggle").innerHTML = ICON.play;
 
+$("like").onclick = async () => {
+  const uri = state.vm && state.vm.likeUri;
+  if (!uri || !state.liked.has(uri)) return;
+  const was = state.liked.get(uri);
+  state.likeClicks++;
+  state.liked.set(uri, !was); render();
+  const r = await (was ? spotify.unsave(uri) : spotify.save(uri));
+  if (r.status < 200 || r.status >= 300) {
+    state.liked.set(uri, was); render();
+    setStatus("Could not update Liked Songs (" + r.status + ")", true);
+    setTimeout(() => setStatus(""), 4000);
+  }
+};
+
 // ---------- boot ----------
 $("login-btn").onclick = async () => { location.href = await auth.startLogin(); };
 
@@ -177,6 +211,7 @@ async function boot() {
     const why = f === null ? "" : f === 0 ? "Could not reach Spotify. Reload to retry." : "Saved login was rejected (" + f + ").";
     return showLogin(why, localStorage.getItem("had_login") ? "Log in again" : "Log in with Spotify");
   }
+  if (!auth.hasAllScopes()) return showLogin("Log in once more to allow adding to Liked Songs.", "Log in again");
   localStorage.setItem("had_login", "1");
   state.loggedIn = true; showDash(); wakeLock();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the browser not to evict our token

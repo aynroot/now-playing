@@ -27,6 +27,13 @@ export function createSpotify({ getToken, fetchFn = fetch.bind(globalThis) }) {
       const r = await request("GET", `/playlists/${encodeURIComponent(id)}?fields=name`);
       return r.status === 200 && r.data ? r.data.name : null;
     },
+    // Liked Songs (Feb 2026 library endpoints take URIs as a query parameter)
+    async isSaved(uri) {
+      const r = await request("GET", "/me/library/contains?uris=" + encodeURIComponent(uri));
+      return r.status === 200 && Array.isArray(r.data) ? r.data[0] === true : null;
+    },
+    save: uri => request("PUT", "/me/library?uris=" + encodeURIComponent(uri)),
+    unsave: uri => request("DELETE", "/me/library?uris=" + encodeURIComponent(uri)),
     pause: deviceId => request("PUT", "/me/player/pause" + dev(deviceId)),
     play: deviceId => request("PUT", "/me/player/play" + dev(deviceId)),
     next: deviceId => request("POST", "/me/player/next" + dev(deviceId)),

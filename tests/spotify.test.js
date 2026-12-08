@@ -34,3 +34,14 @@ test("controls can target a device_id", async () => {
   await sp.pause("abc 1"); await sp.next("abc 1");
   eq(calls.map(c => c[0].replace("https://api.spotify.com/v1", "")), ["/me/player/pause?device_id=abc%201", "/me/player/next?device_id=abc%201"]);
 });
+
+test("liked songs: check, save, remove use /me/library with URIs in the query", async () => {
+  const { sp, calls } = make((u, i) => (u.includes("contains") ? resp(200, [true]) : resp(200)));
+  eq(await sp.isSaved("spotify:track:abc"), true);
+  await sp.save("spotify:track:abc"); await sp.unsave("spotify:track:abc");
+  eq(calls.map(c => [c[1].method, c[0].replace("https://api.spotify.com/v1", "")]), [
+    ["GET", "/me/library/contains?uris=spotify%3Atrack%3Aabc"],
+    ["PUT", "/me/library?uris=spotify%3Atrack%3Aabc"],
+    ["DELETE", "/me/library?uris=spotify%3Atrack%3Aabc"]]);
+});
+test("isSaved is null when the check fails", async () => { const { sp } = make(() => resp(403, {})); eq(await sp.isSaved("spotify:track:a"), null); });

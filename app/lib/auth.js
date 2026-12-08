@@ -1,13 +1,13 @@
 import { randomString, challengeFor } from "./pkce.js";
 
-const SCOPES = "user-read-playback-state user-read-currently-playing user-modify-playback-state";
+const SCOPES = "user-read-playback-state user-read-currently-playing user-modify-playback-state user-library-read user-library-modify";
 const AUTHORIZE = "https://accounts.spotify.com/authorize";
 const TOKEN = "https://accounts.spotify.com/api/token";
 const SKEW_MS = 60000; // refresh a minute early
 
 export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bind(globalThis), now = Date.now }) {
   let failure = null; // status of the last failed token request, for diagnostics
-  const clear = () => ["access_token", "refresh_token", "expires_at"].forEach(k => storage.removeItem(k));
+  const clear = () => ["access_token", "refresh_token", "expires_at", "scope"].forEach(k => storage.removeItem(k));
 
   async function postToken(params) {
     let res;
@@ -25,6 +25,7 @@ export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bin
   function save(t) {
     storage.setItem("access_token", t.access_token);
     if (t.refresh_token) storage.setItem("refresh_token", t.refresh_token);
+    if (t.scope) storage.setItem("scope", t.scope);
     storage.setItem("expires_at", String(now() + (t.expires_in || 3600) * 1000));
   }
 
@@ -50,7 +51,7 @@ export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bin
       if (!ok || !verifier) return false;
       const t = await postToken({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: verifier });
       if (!t.data) { failure = t.status; return false; }
-      save(t.data);
+      save({ scope: SCOPES, ...t.data }); // a fresh login grants what we asked for unless Spotify says otherwise
       return true;
     },
 
@@ -74,6 +75,11 @@ export function createAuth({ clientId, redirectUri, storage, fetchFn = fetch.bin
       return t.data.access_token;
     },
 
+    // False for logins made before a permission was added: those need to log in once more.
+    hasAllScopes() {
+      const granted = (storage.getItem("scope") || "").split(" ");
+      return SCOPES.split(" ").every(s => granted.includes(s));
+    },
     lastFailure: () => failure,
     logout: clear,
   };

@@ -28,6 +28,7 @@ A web page that shows, on an iPad, what is playing on the WiiM speakers ("Living
 - Queue: next 10 tracks (title, artist); hidden when empty.
 - Controls: play/pause, next, previous. Optimistic update, then an immediate poll; brief error on failure.
 - Nothing playing / no active device: "Nothing playing", last track dimmed, controls disabled.
+- Liked Songs button (added after the POC spec): `PUT/DELETE /me/library` and `GET /me/library/contains` with track URIs; scopes `user-library-read user-library-modify`; tap again to remove.
 - Display: landscape, always-on, large type, read from a distance.
 
 ## Validated facts (ticket 06, 2026-12-06)

@@ -27,6 +27,7 @@ One written POC spec at `docs/spec/poc.md`, clear enough to hand to a build sess
 - [Playlist name fallback](tickets/07-playlist-name-fallback.md): Show the name when the lookup works (assumed for the user's own playlists, untested); otherwise show no name at all.
 - [Polling and token lifecycle](tickets/03-polling-and-token-lifecycle.md): Poll every 3 s with interpolated progress, queue only on track change; back off on 429/network errors; silent token refresh, tokens in localStorage, "Log in again" button when the refresh token expires; pause while hidden.
 - [States and controls scope](tickets/04-states-and-controls-scope.md): Controls are play/pause/next/previous with optimistic update; idle screen when nothing plays; album/artist name for non-playlist contexts; queue shows next 10, hidden when empty.
+- [Liked songs button](tickets/10-liked-songs-button.md): Use `/me/library` (save, remove, contains) with `user-library-read` and `user-library-modify`; existing logins must log in once more. Built as a toggle next to the controls.
 
 ## Not yet specified
 
