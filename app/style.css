@@ -65,8 +65,9 @@ html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-
   #dash.below #title { font-size:clamp(1.8rem,4vw,3.6rem); }
   #dash.below #artists { font-size:clamp(1.3rem,2.6vw,2.3rem); }
   #dash.below #context { font-size:clamp(1.1rem,2.3vw,1.9rem); }
-  #dash.below #queue-wrap { padding-bottom:3rem; }
-  #dash.below #queue-wrap h2 { margin:0; height:2.8rem; line-height:2.8rem; }
+  #dash.below #info { flex:0 1 28rem; }
+  #dash.below #queue-wrap { width:min(24rem, 100%); margin:0 auto; padding-bottom:3rem; }
+  #dash.below #queue-wrap h2 { text-align:center; margin:0; height:2.8rem; line-height:2.8rem; }
   #dash.below #queue { gap:1rem; }
   #dash.below #queue li:nth-child(n+11) { display:flex; }
 }
