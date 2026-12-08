@@ -11,7 +11,6 @@
           <button id="prev" type="button" aria-label="Previous">&#9198;</button>
           <button id="toggle" type="button" aria-label="Play or pause">&#9654;</button>
           <button id="next" type="button" aria-label="Next">&#9197;</button>
-          <button id="like" type="button" aria-label="Add to Liked Songs"></button>
         </div>
         <button id="upnext" type="button" hidden><img id="upnext-art" alt=""><span id="upnext-text"><span id="upnext-label">Next</span><span id="upnext-title"></span><span id="upnext-artists"></span></span><span aria-hidden="true">›</span></button>
       </div>
@@ -42,5 +41,5 @@ for(let i=0;i<20;i++){q.insertAdjacentHTML("beforeend",`<li><img class="th" src=
 </script>
 <script type="module">
 import { ICON } from "/lib/icons.js";
-document.getElementById("prev").innerHTML = ICON.prev; document.getElementById("next").innerHTML = ICON.next; document.getElementById("toggle").innerHTML = ICON.pause; document.getElementById("like").innerHTML = ICON.add;
+document.getElementById("prev").innerHTML = ICON.prev; document.getElementById("next").innerHTML = ICON.next; document.getElementById("toggle").innerHTML = ICON.pause;
 </script></body></html>

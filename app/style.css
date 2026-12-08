@@ -18,14 +18,12 @@ html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-
 #bar { height:.6rem; background:#2a2a30; border-radius:999px; overflow:hidden; }
 #fill { height:100%; width:0; background:var(--accent); transition:background 1s; }
 #times { display:flex; justify-content:space-between; color:var(--dim); font-size:1.1rem; margin:.4rem 0 1rem; font-variant-numeric:tabular-nums; }
-/* equal outer columns keep play/pause in the middle, with or without the like button */
-#controls { display:grid; grid-template-columns:1fr auto auto auto 1fr; align-items:center; column-gap:1.6rem; }
-#controls #prev { grid-column:2; }
+#controls { display:flex; align-items:center; gap:1.6rem; }
 #controls button { display:grid; place-items:center; border:0; padding:0; background:none; color:var(--fg); cursor:pointer; transition:transform .1s, opacity .2s; }
 #controls button svg { width:100%; height:100%; }
 #controls #prev, #controls #next { width:2.6rem; height:2.6rem; opacity:.8; }
 #controls #toggle { width:4rem; height:4rem; padding:.9rem; border-radius:50%; background:#fff; color:#000; }
-#controls #like { width:2.6rem; height:2.6rem; grid-column:5; justify-self:end; opacity:.8; }
+#controls #like { width:2.6rem; height:2.6rem; margin-left:auto; opacity:.8; }
 #controls #like.liked { color:#1db954; opacity:1; }
 #controls button:active { transform:scale(.92); }
 #controls button:disabled { opacity:.3; }
