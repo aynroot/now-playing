@@ -27,7 +27,7 @@ test("parsePlaylistId", () => { eq(parsePlaylistId("spotify:playlist:abc"), "abc
 test("queueView: limits to 10 and maps fields", () => {
   const q = { queue: Array.from({ length: 20 }, (_, i) => ({ name: "t" + i, artists: [{ name: "a" }, { name: "b" }] })) };
   const v = queueView(q);
-  eq(v.length, 10); eq(v[0], { title: "t0", artists: "a, b" });
+  eq(v.length, 10); eq(v[0], { title: "t0", art: null, artists: "a, b" });
 });
 test("queueView: empty / missing", () => { eq(queueView({ queue: [] }), []); eq(queueView(null), []); });
 
@@ -44,3 +44,9 @@ test("accentFromPixels keeps hue of a red image", () => eq(accentFromPixels(new 
 test("accentFromPixels keeps hue of a blue image", () => eq(accentFromPixels(new Uint8ClampedArray([20, 20, 200, 255])).startsWith("hsl(240 "), true));
 test("accentFromPixels: grey gets a floor on saturation", () => eq(accentFromPixels(new Uint8ClampedArray([100, 100, 100, 255])), "hsl(0 35% 62%)"));
 test("accentFromPixels: all transparent gives null", () => eq(accentFromPixels(new Uint8ClampedArray([0, 0, 0, 0])), null));
+
+test("queueView: picks the smallest image that is at least 64px", () => {
+  const imgs = [{ url: "big", width: 640 }, { url: "mid", width: 300 }, { url: "tiny", width: 64 }];
+  eq(queueView({ queue: [{ name: "x", artists: [], album: { images: imgs } }] })[0].art, "tiny");
+  eq(queueView({ queue: [{ name: "x", artists: [], album: { images: [{ url: "only", width: 32 }] } }] })[0].art, "only");
+});

@@ -51,9 +51,12 @@ function render() {
   $("queue-wrap").hidden = !(vm && state.queue.length);
   for (const q of state.queue) {
     const li = document.createElement("li");
+    const img = document.createElement("img"); img.className = "th"; img.alt = ""; img.loading = "lazy";
+    if (q.art) img.src = q.art;
+    const text = document.createElement("div"); text.className = "tx";
     const t = document.createElement("div"); t.className = "t"; t.textContent = q.title;
     const a = document.createElement("div"); a.className = "a"; a.textContent = q.artists;
-    li.append(t, a); ql.append(li);
+    text.append(t, a); li.append(img, text); ql.append(li);
   }
 }
 

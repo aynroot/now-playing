@@ -33,10 +33,18 @@ export function contextInfo(pb, playlistName) {
   return { kind: "none", label: null };
 }
 
+// Smallest image that is at least `min` px wide (thumbnails should not download the 640px cover).
+function thumb(images, min = 64) {
+  const imgs = (images || []).slice().sort((a, b) => (a.width || 0) - (b.width || 0));
+  const pick = imgs.find(i => (i.width || 0) >= min) || imgs[imgs.length - 1];
+  return pick ? pick.url : null;
+}
+
 export function queueView(q, limit = 10) {
   const list = (q && q.queue) || [];
   return list.slice(0, limit).map(t => ({
     title: t.name,
+    art: thumb((t.album && t.album.images) || (t.show && t.show.images)),
     artists: t.artists ? t.artists.map(a => a.name).join(", ") : (t.show ? t.show.name : ""),
   }));
 }
