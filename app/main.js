@@ -6,7 +6,6 @@ import { ICON } from "./lib/icons.js";
 import { accentFromPixels, forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
 
 const $ = id => document.getElementById(id);
-const QUEUE_LIMIT = 20; // all Spotify returns
 const redirectUri = location.origin + location.pathname; // register exactly this in the Spotify dashboard
 
 const auth = createAuth({ clientId: CLIENT_ID, redirectUri, storage: localStorage });
@@ -103,7 +102,7 @@ setInterval(renderProgress, 250);
 // ---------- data ----------
 async function refreshQueue() {
   const r = await spotify.getQueue();
-  if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data, QUEUE_LIMIT); render(); }
+  if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data); render(); }
 }
 
 async function refreshLiked(uri) {
@@ -184,7 +183,7 @@ $("next").onclick = () => control(spotify.next, () => {
   // Show the next queued track immediately; the real poll confirms it.
   state.vm = { ...viewModel({ is_playing: true, progress_ms: 0, item: n, device: state.pb && state.pb.device }) };
   state.fetchedAt = Date.now();
-  state.rawQueue = state.rawQueue.slice(1); state.queue = queueView({ queue: state.rawQueue }, QUEUE_LIMIT);
+  state.rawQueue = state.rawQueue.slice(1); state.queue = queueView({ queue: state.rawQueue });
 });
 $("prev").onclick = () => control(spotify.previous, () => {
   if (!state.vm) return;
@@ -207,20 +206,11 @@ $("like").onclick = async () => {
   }
 };
 
-// ---------- layout ----------
-// Two layouts being compared: queue at the side (default), or tucked into a slide-in panel. The choice is remembered on this device.
+// ---------- queue panel ----------
 function openQueue(open) {
   if (open) $("queue-wrap").scrollTop = 0;
   $("queue-wrap").classList.toggle("open", open);
 }
-const setLayout = drawer => { $("dash").classList.toggle("drawer", drawer); openQueue(false); };
-const saved = localStorage.getItem("layout");
-setLayout(!!saved && saved !== "side"); // any other value, including the earlier "below", means the second layout
-$("layout").onclick = () => {
-  const drawer = !$("dash").classList.contains("drawer");
-  localStorage.setItem("layout", drawer ? "drawer" : "side");
-  setLayout(drawer);
-};
 $("upnext").onclick = () => openQueue(!$("queue-wrap").classList.contains("open"));
 $("close").onclick = () => openQueue(false);
 // A tap anywhere else closes the panel too.
@@ -277,7 +267,7 @@ tickClock(); setInterval(tickClock, 1000);
 // Nudge the layout a few pixels now and then (burn-in guard)
 setInterval(() => {
   const r = () => Math.round((Math.random() * 2 - 1) * 6);
-  // left/top rather than transform, so the fixed clock and buttons stay put while the page is scrolled
+  // left/top rather than transform, which would re-anchor the fixed clock and queue panel to the dashboard
   Object.assign($("dash").style, { left: r() + "px", top: r() + "px" });
 }, 3 * 60 * 1000);
 

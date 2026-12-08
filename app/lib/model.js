@@ -42,7 +42,7 @@ function thumb(images, min = 64) {
   return pick ? pick.url : null;
 }
 
-export function queueView(q, limit = 10) {
+export function queueView(q, limit = 20) { // 20 is all Spotify returns
   const list = (q && q.queue) || [];
   return list.slice(0, limit).map(t => ({
     title: t.name,

@@ -24,10 +24,10 @@ test("contextInfo: no context", () => eq(contextInfo({ context: null, item: trac
 
 test("parsePlaylistId", () => { eq(parsePlaylistId("spotify:playlist:abc"), "abc"); eq(parsePlaylistId("spotify:album:x"), null); });
 
-test("queueView: limits to 10 and maps fields", () => {
+test("queueView: limits to 20 and maps fields", () => {
   const q = { queue: Array.from({ length: 20 }, (_, i) => ({ name: "t" + i, artists: [{ name: "a" }, { name: "b" }] })) };
   const v = queueView(q);
-  eq(v.length, 10); eq(v[0], { title: "t0", art: null, artLarge: null, artists: "a, b" });
+  eq(v.length, 20); eq(v[0], { title: "t0", art: null, artLarge: null, artists: "a, b" });
 });
 test("queueView: empty / missing", () => { eq(queueView({ queue: [] }), []); eq(queueView(null), []); });
 

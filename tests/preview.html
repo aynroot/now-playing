@@ -21,9 +21,6 @@
       <button id="close" type="button" aria-label="Close queue">×</button>
       <ol id="queue"></ol>
     </aside>
-    <button id="layout" type="button" aria-label="Switch layout">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
-    </button>
     <div id="clock"></div>
     <div id="status" role="status"></div>
   </main>
@@ -37,7 +34,6 @@ document.getElementById("fill").style.width="40%";
 document.getElementById("art").removeAttribute("crossorigin");
 document.getElementById("art").src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#3b5"/></svg>');
 const q=document.getElementById("queue");
-if(location.search.includes("drawer")) document.getElementById("dash").classList.add("drawer");
 if(location.search.includes("open")) document.getElementById("queue-wrap").classList.add("open");
 document.getElementById("upnext").hidden=false;
 document.getElementById("upnext-title").textContent="Queue track number 1";
