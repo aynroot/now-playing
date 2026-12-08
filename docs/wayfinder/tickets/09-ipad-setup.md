@@ -20,3 +20,7 @@ Record what worked, the final URL, and any problems as the answer.
 
 Done: repo pushed (https://github.com/aynroot/now-playing), Pages live at https://aynroot.github.io/now-playing/, redirect URI registered, login works and the page shows on the iPad in Safari.
 Still open: playback/controls check on the iPad, home-screen mode test, 11+ minute idle check.
+
+## Deferred (2026-12-08)
+
+Home Screen (standalone) mode asks for login on every open. The user will look at it later; do not pursue unless asked. Done so far: a failed token refresh no longer wipes the saved login on transient errors, and the login screen states why it appeared. Not yet known: whether the login redirect returns to the standalone app or to Safari, and what message shows on reopen.
