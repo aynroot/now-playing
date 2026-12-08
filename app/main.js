@@ -50,6 +50,10 @@ function render() {
   renderLike(vm);
   renderProgress();
   $("queue-wrap").hidden = !(vm && state.queue.length);
+  const next = vm && state.queue[0];
+  $("upnext").hidden = !next;
+  $("upnext-text").textContent = next ? "Next: " + next.title + (next.artists ? " · " + next.artists : "") : "";
+  if (!next) openQueue(false);
   renderQueue();
 }
 
@@ -68,7 +72,6 @@ function renderQueue() {
     const a = document.createElement("div"); a.className = "a"; a.textContent = q.artists;
     text.append(t, a); li.append(img, text); ql.append(li);
   }
-  ql.scrollLeft = 0; // the queue changed: start again from the next track
 }
 
 function renderLike(vm) {
@@ -199,14 +202,25 @@ $("like").onclick = async () => {
 };
 
 // ---------- layout ----------
-// Two layouts being compared: queue at the side (default) or a strip below. The choice is remembered on this device.
-const setLayout = below => { $("dash").classList.toggle("below", below); $("queue").scrollLeft = 0; };
-setLayout(localStorage.getItem("layout") === "below");
+// Two layouts being compared: queue at the side (default), or tucked into a slide-in panel. The choice is remembered on this device.
+function openQueue(open) {
+  if (open) $("queue-wrap").scrollTop = 0;
+  $("queue-wrap").classList.toggle("open", open);
+}
+const setLayout = drawer => { $("dash").classList.toggle("drawer", drawer); openQueue(false); };
+const saved = localStorage.getItem("layout");
+setLayout(!!saved && saved !== "side"); // any other value, including the earlier "below", means the second layout
 $("layout").onclick = () => {
-  const below = !$("dash").classList.contains("below");
-  localStorage.setItem("layout", below ? "below" : "side");
-  setLayout(below);
+  const drawer = !$("dash").classList.contains("drawer");
+  localStorage.setItem("layout", drawer ? "drawer" : "side");
+  setLayout(drawer);
 };
+$("upnext").onclick = () => openQueue(!$("queue-wrap").classList.contains("open"));
+$("close").onclick = () => openQueue(false);
+// A tap anywhere else closes the panel too.
+$("dash").addEventListener("click", e => {
+  if (!$("queue-wrap").contains(e.target) && !$("upnext").contains(e.target)) openQueue(false);
+});
 
 // ---------- boot ----------
 $("login-btn").onclick = async () => { location.href = await auth.startLogin(); };

@@ -35,14 +35,16 @@
           <button id="next" type="button" aria-label="Next"></button>
           <button id="like" type="button" aria-label="Add to Liked Songs" hidden></button>
         </div>
+        <button id="upnext" type="button" hidden><span id="upnext-text"></span><span aria-hidden="true">›</span></button>
       </div>
     </section>
     <aside id="queue-wrap">
       <h2>Up next</h2>
+      <button id="close" type="button" aria-label="Close queue">×</button>
       <ol id="queue"></ol>
     </aside>
     <button id="layout" type="button" aria-label="Switch layout">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
     </button>
     <div id="clock"></div>
     <div id="status" role="status"></div>

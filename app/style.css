@@ -57,19 +57,21 @@ html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-
 
 @media (orientation: portrait) { #layout { display:none; } }
 
-/* Second layout: bigger now-playing, with the queue as a strip of covers along the bottom that swipes sideways. */
+#upnext, #close { display:none; border:0; background:none; font:inherit; cursor:pointer; }
+
+/* Second layout: biggest now-playing. Only the next track shows; tapping it slides the whole queue in from the right. */
 @media (orientation: landscape) {
-  #dash.below { --cover:min(11vw, 15vh); display:flex; flex-direction:column; gap:0; padding:2vh 4vw; }
-  #dash.below #now { flex:1; min-height:0; gap:4vw; }
-  #dash.below #art { width:min(46vw, calc(100vh - var(--cover) - 10rem)); }
-  #dash.below #title { font-size:clamp(1.8rem,4vw,3.6rem); }
-  #dash.below #artists { font-size:clamp(1.3rem,2.6vw,2.3rem); }
-  #dash.below #context { font-size:clamp(1.1rem,2.3vw,1.9rem); }
-  #dash.below #queue-wrap { flex:none; align-self:stretch; padding-bottom:1.5rem; }
-  #dash.below #queue-wrap h2 { margin:0 0 .6rem; }
-  #dash.below #queue { flex-direction:row; gap:1.2vw; overflow-x:auto; scrollbar-width:none; }
-  #dash.below #queue::-webkit-scrollbar { display:none; }
-  #dash.below #queue li { display:block; flex:none; width:var(--cover); }
-  #dash.below #queue .th { display:block; width:100%; margin-bottom:.4rem; }
-  #dash.below #queue .t { font-size:clamp(.8rem,1.3vw,1.05rem); }
+  #dash.drawer { grid-template-columns:1fr; }
+  #dash.drawer #now { gap:4vw; }
+  #dash.drawer #art { width:min(50vw, calc(100vh - 8vw)); }
+  #dash.drawer #title { font-size:clamp(1.8rem,3.8vw,3.4rem); }
+  #dash.drawer #artists { font-size:clamp(1.3rem,2.5vw,2.2rem); }
+  #dash.drawer #context { font-size:clamp(1.1rem,2.2vw,1.8rem); }
+  #dash.drawer #upnext { display:flex; align-items:center; gap:.8rem; width:100%; margin-top:2rem; padding:1rem 0; border-top:1px solid #2a2a30; color:var(--dim); font-size:clamp(1rem,1.8vw,1.4rem); text-align:left; }
+  #dash.drawer #upnext-text { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  #dash.drawer #queue-wrap { position:fixed; z-index:1; top:0; right:0; bottom:0; width:min(26rem, 45vw); padding:1.5rem; overflow-y:auto; overscroll-behavior:contain; background:#18181c; box-shadow:-1rem 0 3rem #0008; transform:translateX(110%); visibility:hidden; transition:transform .3s, visibility .3s; }
+  #dash.drawer #queue-wrap.open { transform:none; visibility:visible; }
+  #dash.drawer #queue li:nth-child(n+11) { display:flex; }
+  #dash.drawer #close { display:block; position:absolute; top:.6rem; right:.8rem; padding:.4rem .8rem; color:var(--dim); font-size:2rem; }
 }
