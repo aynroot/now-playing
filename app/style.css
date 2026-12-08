@@ -57,17 +57,19 @@ html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-
 
 @media (orientation: portrait) { #layout { display:none; } }
 
-/* Second layout: bigger now-playing, queue underneath. The first screen ends after the next track; scroll for the rest. */
+/* Second layout: bigger now-playing, with the queue as a strip of covers along the bottom that swipes sideways. */
 @media (orientation: landscape) {
-  #dash.below { --peek:7.5rem; display:block; overflow-y:auto; padding:0 5vw; }
-  #dash.below #now { height:calc(100% - var(--peek)); justify-content:center; gap:4vw; }
-  #dash.below #art { width:min(46vw, calc(100vh - var(--peek) - 4rem)); }
+  #dash.below { --cover:min(11vw, 15vh); display:flex; flex-direction:column; gap:0; padding:2vh 4vw; }
+  #dash.below #now { flex:1; min-height:0; gap:4vw; }
+  #dash.below #art { width:min(46vw, calc(100vh - var(--cover) - 10rem)); }
   #dash.below #title { font-size:clamp(1.8rem,4vw,3.6rem); }
   #dash.below #artists { font-size:clamp(1.3rem,2.6vw,2.3rem); }
   #dash.below #context { font-size:clamp(1.1rem,2.3vw,1.9rem); }
-  #dash.below #info { flex:0 1 28rem; }
-  #dash.below #queue-wrap { width:min(24rem, 100%); margin:0 auto; padding-bottom:3rem; }
-  #dash.below #queue-wrap h2 { text-align:center; margin:0; height:2.8rem; line-height:2.8rem; }
-  #dash.below #queue { gap:1rem; }
-  #dash.below #queue li:nth-child(n+11) { display:flex; }
+  #dash.below #queue-wrap { flex:none; align-self:stretch; padding-bottom:1.5rem; }
+  #dash.below #queue-wrap h2 { margin:0 0 .6rem; }
+  #dash.below #queue { flex-direction:row; gap:1.2vw; overflow-x:auto; scrollbar-width:none; }
+  #dash.below #queue::-webkit-scrollbar { display:none; }
+  #dash.below #queue li { display:block; flex:none; width:var(--cover); }
+  #dash.below #queue .th { display:block; width:100%; margin-bottom:.4rem; }
+  #dash.below #queue .t { font-size:clamp(.8rem,1.3vw,1.05rem); }
 }

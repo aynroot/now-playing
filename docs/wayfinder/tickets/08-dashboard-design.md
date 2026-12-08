@@ -22,6 +22,6 @@ Design the dashboard's look and layout (typography, colours, cover art treatment
 - Always on: best-effort Wake Lock in the page, but the reliable fix is the iPad setting Settings > Display & Brightness > Auto-Lock > Never (keep the iPad charging).
 - Standalone: web app manifest + Apple meta tags + icons added; works after "Add to Home Screen". Login behaviour in that mode is still to be tested.
 
-- (2026-12-08) Second layout to compare: bigger now-playing with the queue below; the first screen shows the next track, scroll for the rest (up to 20). Switched with the button in the top-right corner, remembered per device. Landscape only.
+- (2026-12-08) Second layout to compare: bigger now-playing with the queue below. A vertically scrolling list was tried and disliked; now a strip of covers along the bottom that swipes sideways (up to 20). Switched with the button in the top-right corner, remembered per device. Landscape only.
 
 Status: implemented in the first pass; needs to be judged on the iPad and tuned. Left open until the user is happy with how it looks.

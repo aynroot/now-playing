@@ -68,6 +68,7 @@ function renderQueue() {
     const a = document.createElement("div"); a.className = "a"; a.textContent = q.artists;
     text.append(t, a); li.append(img, text); ql.append(li);
   }
+  ql.scrollLeft = 0; // the queue changed: start again from the next track
 }
 
 function renderLike(vm) {
@@ -198,8 +199,8 @@ $("like").onclick = async () => {
 };
 
 // ---------- layout ----------
-// Two layouts being compared: queue at the side (default) or below. The choice is remembered on this device.
-const setLayout = below => { $("dash").classList.toggle("below", below); $("dash").scrollTop = 0; };
+// Two layouts being compared: queue at the side (default) or a strip below. The choice is remembered on this device.
+const setLayout = below => { $("dash").classList.toggle("below", below); $("queue").scrollLeft = 0; };
 setLayout(localStorage.getItem("layout") === "below");
 $("layout").onclick = () => {
   const below = !$("dash").classList.contains("below");
