@@ -33,12 +33,12 @@ function render() {
   const shown = vm || state.lastVm;
   $("dash").classList.toggle("idle", !vm);
   if (shown) {
-    $("title").textContent = vm ? shown.title : "Nothing playing on " + DEVICE_NAME;
+    $("title").textContent = vm ? shown.title : "Nothing playing";
     $("artists").textContent = vm ? shown.artists : shown.title + " · " + shown.artists;
     $("art").src = shown.art || "";
     $("dur").textContent = formatTime(shown.durationMs);
   } else {
-    $("title").textContent = "Nothing playing on " + DEVICE_NAME; $("artists").textContent = "";
+    $("title").textContent = "Nothing playing"; $("artists").textContent = "";
     $("art").removeAttribute("src"); $("dur").textContent = "0:00";
   }
   const ctx = vm ? contextInfo(state.pb, state.playlistNames.get(state.pb.context && state.pb.context.uri)) : { label: null };
