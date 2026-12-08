@@ -19,6 +19,9 @@
       <h2>Up next</h2>
       <ol id="queue"></ol>
     </aside>
+    <button id="layout" type="button" aria-label="Switch layout">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/></svg>
+    </button>
     <div id="clock"></div>
     <div id="status" role="status"></div>
   </main>
@@ -32,7 +35,8 @@ document.getElementById("fill").style.width="40%";
 document.getElementById("art").removeAttribute("crossorigin");
 document.getElementById("art").src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#3b5"/></svg>');
 const q=document.getElementById("queue");
-for(let i=0;i<10;i++){q.insertAdjacentHTML("beforeend",`<li><img class="th" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="hsl(${i*35} 50% 45%)"/></svg>')}"><div class="tx"><div class="t">Queue track number ${i+1}</div><div class="a">Some Artist</div></div></li>`)}
+if(location.search.includes("below")) document.getElementById("dash").classList.add("below");
+for(let i=0;i<20;i++){q.insertAdjacentHTML("beforeend",`<li><img class="th" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="hsl(${i*35} 50% 45%)"/></svg>')}"><div class="tx"><div class="t">Queue track number ${i+1}</div><div class="a">Some Artist</div></div></li>`)}
 </script>
 <script type="module">
 import { ICON } from "/lib/icons.js";

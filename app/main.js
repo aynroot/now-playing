@@ -6,6 +6,7 @@ import { ICON } from "./lib/icons.js";
 import { accentFromPixels, forDevice, viewModel, contextInfo, queueView, interpolateProgress, formatTime, parsePlaylistId } from "./lib/model.js";
 
 const $ = id => document.getElementById(id);
+const QUEUE_LIMIT = 20; // all Spotify returns
 const redirectUri = location.origin + location.pathname; // register exactly this in the Spotify dashboard
 
 const auth = createAuth({ clientId: CLIENT_ID, redirectUri, storage: localStorage });
@@ -48,8 +49,16 @@ function render() {
   for (const id of ["prev", "toggle", "next"]) $(id).disabled = !vm;
   renderLike(vm);
   renderProgress();
-  const ql = $("queue"); ql.textContent = "";
   $("queue-wrap").hidden = !(vm && state.queue.length);
+  renderQueue();
+}
+
+let shownQueue = "";
+function renderQueue() {
+  const key = JSON.stringify(state.queue);
+  if (key === shownQueue) return;
+  shownQueue = key;
+  const ql = $("queue"); ql.textContent = "";
   for (const q of state.queue) {
     const li = document.createElement("li");
     const img = document.createElement("img"); img.className = "th"; img.alt = ""; img.loading = "lazy";
@@ -84,7 +93,7 @@ setInterval(renderProgress, 250);
 // ---------- data ----------
 async function refreshQueue() {
   const r = await spotify.getQueue();
-  if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data); render(); }
+  if (r.status === 200) { state.rawQueue = (r.data && r.data.queue) || []; state.queue = queueView(r.data, QUEUE_LIMIT); render(); }
 }
 
 async function refreshLiked(uri) {
@@ -165,7 +174,7 @@ $("next").onclick = () => control(spotify.next, () => {
   // Show the next queued track immediately; the real poll confirms it.
   state.vm = { ...viewModel({ is_playing: true, progress_ms: 0, item: n, device: state.pb && state.pb.device }) };
   state.fetchedAt = Date.now();
-  state.rawQueue = state.rawQueue.slice(1); state.queue = queueView({ queue: state.rawQueue });
+  state.rawQueue = state.rawQueue.slice(1); state.queue = queueView({ queue: state.rawQueue }, QUEUE_LIMIT);
 });
 $("prev").onclick = () => control(spotify.previous, () => {
   if (!state.vm) return;
@@ -186,6 +195,16 @@ $("like").onclick = async () => {
     setStatus("Could not update Liked Songs (" + r.status + ")", true);
     setTimeout(() => setStatus(""), 4000);
   }
+};
+
+// ---------- layout ----------
+// Two layouts being compared: queue at the side (default) or below. The choice is remembered on this device.
+const setLayout = below => { $("dash").classList.toggle("below", below); $("dash").scrollTop = 0; };
+setLayout(localStorage.getItem("layout") === "below");
+$("layout").onclick = () => {
+  const below = !$("dash").classList.contains("below");
+  localStorage.setItem("layout", below ? "below" : "side");
+  setLayout(below);
 };
 
 // ---------- boot ----------
@@ -237,7 +256,8 @@ tickClock(); setInterval(tickClock, 1000);
 // Nudge the layout a few pixels now and then (burn-in guard)
 setInterval(() => {
   const r = () => Math.round((Math.random() * 2 - 1) * 6);
-  $("dash").style.transform = `translate(${r()}px, ${r()}px)`;
+  // left/top rather than transform, so the fixed clock and buttons stay put while the page is scrolled
+  Object.assign($("dash").style, { left: r() + "px", top: r() + "px" });
 }, 3 * 60 * 1000);
 
 // Screen wake lock is best effort and may need a tap on iOS; the iPad's Auto-Lock setting is the reliable fix.
