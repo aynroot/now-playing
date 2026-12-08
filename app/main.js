@@ -52,7 +52,13 @@ function render() {
   $("queue-wrap").hidden = !(vm && state.queue.length);
   const next = vm && state.queue[0];
   $("upnext").hidden = !next;
-  $("upnext-text").textContent = next ? "Next: " + next.title + (next.artists ? " · " + next.artists : "") : "";
+  $("upnext-title").textContent = next ? next.title : "";
+  $("upnext-artists").textContent = next ? next.artists : "";
+  // only touch src when it changes, so the cover doesn't reload on every poll
+  const art = (next && next.artLarge) || null;
+  if ($("upnext-art").getAttribute("src") !== art) {
+    if (art) $("upnext-art").src = art; else $("upnext-art").removeAttribute("src");
+  }
   if (!next) openQueue(false);
   renderQueue();
 }

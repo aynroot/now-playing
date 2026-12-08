@@ -13,7 +13,7 @@
           <button id="toggle" type="button" aria-label="Play or pause">&#9654;</button>
           <button id="next" type="button" aria-label="Next">&#9197;</button>
         </div>
-        <button id="upnext" type="button" hidden><span id="upnext-text"></span><span aria-hidden="true">›</span></button>
+        <button id="upnext" type="button" hidden><img id="upnext-art" alt=""><span id="upnext-text"><span id="upnext-label">Next</span><span id="upnext-title"></span><span id="upnext-artists"></span></span><span aria-hidden="true">›</span></button>
       </div>
     </section>
     <aside id="queue-wrap">
@@ -40,7 +40,9 @@ const q=document.getElementById("queue");
 if(location.search.includes("drawer")) document.getElementById("dash").classList.add("drawer");
 if(location.search.includes("open")) document.getElementById("queue-wrap").classList.add("open");
 document.getElementById("upnext").hidden=false;
-document.getElementById("upnext-text").textContent="Next: Queue track number 1 · Some Artist";
+document.getElementById("upnext-title").textContent="Queue track number 1";
+document.getElementById("upnext-artists").textContent="Some Artist";
+document.getElementById("upnext-art").src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#a39"/></svg>');
 for(let i=0;i<20;i++){q.insertAdjacentHTML("beforeend",`<li><img class="th" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="hsl(${i*35} 50% 45%)"/></svg>`)}"><div class="tx"><div class="t">Queue track number ${i+1}</div><div class="a">Some Artist</div></div></li>`)}
 </script>
 <script type="module">

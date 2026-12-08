@@ -68,7 +68,12 @@ html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-
   #dash.drawer #artists { font-size:clamp(1.3rem,2.5vw,2.2rem); }
   #dash.drawer #context { font-size:clamp(1.1rem,2.2vw,1.8rem); }
   #dash.drawer #upnext { display:flex; align-items:center; gap:.8rem; width:100%; margin-top:2rem; padding:1rem 0; border-top:1px solid #2a2a30; color:var(--dim); font-size:clamp(1rem,1.8vw,1.4rem); text-align:left; }
-  #dash.drawer #upnext-text { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #dash.drawer #upnext-art { width:5rem; aspect-ratio:1; border-radius:8px; object-fit:cover; background:#222; flex:none; }
+  #dash.drawer #upnext-art:not([src]) { visibility:hidden; }
+  #dash.drawer #upnext-text { flex:1; min-width:0; }
+  #upnext-text span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #upnext-label, #upnext-artists { font-size:.8em; }
+  #upnext-title { color:var(--fg); }
 
   #dash.drawer #queue-wrap { position:fixed; z-index:1; top:0; right:0; bottom:0; width:min(26rem, 45vw); padding:1.5rem; overflow-y:auto; overscroll-behavior:contain; background:#18181c; box-shadow:-1rem 0 3rem #0008; transform:translateX(110%); visibility:hidden; transition:transform .3s, visibility .3s; }
   #dash.drawer #queue-wrap.open { transform:none; visibility:visible; }

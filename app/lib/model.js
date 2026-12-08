@@ -47,6 +47,7 @@ export function queueView(q, limit = 10) {
   return list.slice(0, limit).map(t => ({
     title: t.name,
     art: thumb((t.album && t.album.images) || (t.show && t.show.images)),
+    artLarge: thumb((t.album && t.album.images) || (t.show && t.show.images), 160), // for the bigger "Next" cover
     artists: t.artists ? t.artists.map(a => a.name).join(", ") : (t.show ? t.show.name : ""),
   }));
 }
